@@ -1331,6 +1331,12 @@ See KVM_GET_VCPU_EVENTS for the data structure.
 Calling this ioctl on a vCPU that hasn't been initialized will return
 -ENOEXEC.
 
+Injecting an exception may require the VM and VCPU configuration to be
+finalised, and therefore can fail if the configuration is incomplete.
+This includes marking the VM as dead if the error is not recoverable.
+It is therefore strongly advised to fully perform the VM init before
+calling this ioctl.
+
 4.33 KVM_GET_DEBUGREGS
 ----------------------
 

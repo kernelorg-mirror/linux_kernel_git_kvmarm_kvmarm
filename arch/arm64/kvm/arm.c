@@ -1043,11 +1043,10 @@ out:
 }
 
 /*
- * Handle both the initialisation that is being done when the vcpu is
- * run for the first time, as well as the updates that must be
- * performed each time we get a new thread dealing with this vcpu.
+ * Perform the one-time VM and vCPU initialisation required before the
+ * hardware vCPU state can be loaded.
  */
-int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu)
+int kvm_vcpu_first_run_init(struct kvm_vcpu *vcpu)
 {
 	struct kvm *kvm = vcpu->kvm;
 	int ret;
@@ -1122,9 +1121,15 @@ int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu)
 
 	mutex_lock(&kvm->arch.config_lock);
 	set_bit(KVM_ARCH_FLAG_HAS_RAN_ONCE, &kvm->arch.flags);
+	vcpu_set_flag(vcpu, VCPU_HAS_RUN_ONCE);
 	mutex_unlock(&kvm->arch.config_lock);
 
 	return ret;
+}
+
+int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu)
+{
+	return kvm_vcpu_first_run_init(vcpu);
 }
 
 bool kvm_arch_intc_initialized(struct kvm *kvm)
