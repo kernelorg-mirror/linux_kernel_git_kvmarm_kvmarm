@@ -1143,6 +1143,8 @@ struct kvm_vcpu_arch {
 #define VCPU_SVE_FINALIZED	__vcpu_single_flag(cflags, BIT(1))
 /* pKVM VCPU setup completed */
 #define VCPU_PKVM_FINALIZED	__vcpu_single_flag(cflags, BIT(2))
+/* First-run initialisation completed */
+#define VCPU_HAS_RUN_ONCE	__vcpu_single_flag(cflags, BIT(3))
 
 int kvm_arm_vcpu_finalize(struct kvm_vcpu *vcpu, int feature);
 bool kvm_arm_vcpu_is_finalized(struct kvm_vcpu *vcpu);
@@ -1361,7 +1363,9 @@ void kvm_arm_resume_guest(struct kvm *kvm);
 void kvm_pause_vcpu(struct kvm_vcpu *vcpu);
 void kvm_resume_vcpu(struct kvm_vcpu *vcpu);
 
-#define vcpu_has_run_once(vcpu)	(!!READ_ONCE((vcpu)->pid))
+#define vcpu_has_run_once(vcpu)	vcpu_get_flag(vcpu, VCPU_HAS_RUN_ONCE)
+
+int kvm_vcpu_first_run_init(struct kvm_vcpu *vcpu);
 
 int handle_exit(struct kvm_vcpu *vcpu, int exception_index);
 void handle_exit_early(struct kvm_vcpu *vcpu, int exception_index);

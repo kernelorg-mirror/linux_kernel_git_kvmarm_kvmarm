@@ -3074,8 +3074,10 @@ int kvm_arch_pre_fault_allowed(struct kvm_vcpu *vcpu)
 		return -EOPNOTSUPP;
 	if (!kvm_vcpu_initialized(vcpu))
 		return -ENOEXEC;
+	if (signal_pending(current))
+		return -EINTR;
 
-	return 0;
+	return kvm_vcpu_first_run_init(vcpu);
 }
 
 /**
